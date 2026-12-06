@@ -1,345 +1,331 @@
 # IT Asset Lifecycle Management System
 
-A full-stack web application designed to manage and monitor company IT assets throughout their lifecycle — from registration and assignment to maintenance, return, and retirement.
+A full-stack web application for managing company IT assets and tracking their lifecycle, from registration and assignment to return, inspection, maintenance, and retirement.
 
-The application provides a centralized platform for managing IT assets, employee assignments, asset inspections, maintenance activities, and lifecycle history.
-
----
-
-## Table of Contents
-
-- [Project Overview](#project-overview)
-- [Key Features](#key-features)
-- [Technology Stack](#technology-stack)
-- [System Architecture](#system-architecture)
-- [Application Data Flow](#application-data-flow)
-- [Asset Lifecycle Workflow](#asset-lifecycle-workflow)
-- [Database Design](#database-design)
-- [Backend API Modules](#backend-api-modules)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Testing and Validation](#testing-and-validation)
-- [Future Scope](#future-scope)
+The application helps organizations maintain asset records, manage employee assignments, monitor asset conditions, and track asset history through a centralized system.
 
 ---
 
-## Project Overview
+## 1. Project Overview
 
-Organizations manage multiple IT assets such as laptops, desktops, monitors, keyboards, and other equipment. Tracking their availability, ownership, maintenance, and operational history manually can lead to data inconsistencies and inefficient asset utilization.
+The IT Asset Lifecycle Management System is designed to simplify the management of organizational IT assets such as laptops, desktops, monitors, and other equipment.
 
-The **IT Asset Lifecycle Management System** addresses these challenges through a centralized application.
+It provides a centralized interface for managing assets and their lifecycle while maintaining structured records in a PostgreSQL database.
 
-It enables administrators to:
+### Key Features
 
-- Register and maintain IT asset records.
-- Manage employee information.
-- Assign assets to employees and process returns.
-- Inspect returned assets and evaluate their condition.
-- Create and track maintenance records.
-- Monitor asset lifecycle history.
-- Retire assets with proper validation.
-- View asset statistics through a dashboard.
-
-The application follows a layered architecture separating the frontend, backend business logic, and database operations.
+- **Asset Management:** Add, view, update, and manage IT assets.
+- **Employee Management:** Maintain employee information and employment status.
+- **Asset Assignment:** Assign available assets to active employees.
+- **Asset Return:** Record asset returns and update their lifecycle status.
+- **Asset Inspection:** Inspect returned assets and update their condition.
+- **Maintenance Management:** Track assets requiring repair and maintenance.
+- **Lifecycle History:** Maintain records of important asset activities.
+- **Dashboard:** View asset-related information and summaries.
+- **Asset Retirement:** Retire assets that are no longer suitable for use.
 
 ---
 
-## Key Features
+## 2. Technology Stack
 
-| Module | Description |
+| Layer | Technologies |
 |---|---|
-| Asset Management | Register, view, and update IT assets |
-| Employee Management | Maintain employee information and status |
-| Asset Assignment | Assign available assets to active employees |
-| Asset Return | Process asset returns and update availability |
-| Asset Inspection | Evaluate returned asset conditions |
-| Maintenance Management | Create and track repair and preventive maintenance |
-| Asset History | Maintain a chronological record of lifecycle events |
-| Dashboard | Display asset statistics and operational summaries |
-| Asset Retirement | Retire eligible assets with a recorded reason |
-
-### Asset Status Management
-
-The application uses the following asset statuses:
-
-| Status | Meaning |
-|---|---|
-| `AVAILABLE` | Asset is available for assignment |
-| `ASSIGNED` | Asset is currently assigned to an employee |
-| `RETURNED` | Asset has been returned and is awaiting inspection |
-| `IN_REPAIR` | Asset requires maintenance or repair |
-| `RETIRED` | Asset has been permanently retired |
+| Frontend | React.js, JavaScript, Vite |
+| UI and Styling | Tailwind CSS, shadcn/ui, Lucide React |
+| Backend | Node.js, Express.js |
+| API | REST API |
+| Database | PostgreSQL |
+| Database Connectivity | Node.js `pg` package |
+| Development Tools | VS Code, npm, Postman, pgAdmin 4 |
+| Version Control | Git and GitHub |
 
 ---
 
-## Technology Stack
+## 3. System Architecture
 
-### Frontend
-- React.js
-- JavaScript
-- Vite
-- Tailwind CSS
-- shadcn/ui
-- Lucide React
-
-### Backend
-- Node.js
-- Express.js
-- RESTful APIs
-
-### Database
-- PostgreSQL
-- Node PostgreSQL client (`pg`)
-
-### Development Tools
-- Visual Studio Code
-- Git and GitHub
-- Postman
-- pgAdmin 4
-- npm
-
----
-
-## System Architecture
-
-The application follows a three-layer architecture.
-
-```mermaid
-flowchart TB
-    USER["Administrator / User"]
-
-    subgraph FRONTEND["Presentation Layer"]
-        UI["React.js Application"]
-        PAGES["Application Pages"]
-        API_CLIENT["API Service Layer"]
-        UI --> PAGES
-        PAGES --> API_CLIENT
-    end
-
-    subgraph BACKEND["Application Layer"]
-        SERVER["Node.js + Express Server"]
-        ROUTES["REST API Routes"]
-        CONTROLLERS["Controllers"]
-        SERVICES["Business Logic / Services"]
-        SERVER --> ROUTES
-        ROUTES --> CONTROLLERS
-        CONTROLLERS --> SERVICES
-    end
-
-    subgraph DATABASE["Data Layer"]
-        DB["PostgreSQL Database"]
-    end
-
-    USER --> UI
-    API_CLIENT -->|"HTTP Requests / JSON"| SERVER
-    SERVICES -->|"SQL Queries"| DB
-    DB -->|"Query Results"| SERVICES
-    SERVICES --> CONTROLLERS
-    CONTROLLERS --> ROUTES
-    ROUTES --> SERVER
-    SERVER -->|"JSON Responses"| API_CLIENT
-```
-
-### Architecture Explanation
-
-**1. Presentation Layer — React.js**
-
-Provides the user interface for asset management, employee management, assignments, inspections, maintenance, history, and dashboard operations.
-
-**2. Application Layer — Node.js and Express.js**
-
-Handles incoming HTTP requests, API routing, request validation, business rules, database operations, and error responses.
-
-**3. Data Layer — PostgreSQL**
-
-Stores application information, including asset records, employee records, assignments, maintenance records, and lifecycle events.
-
----
-
-## Application Data Flow
-
-The following diagram illustrates how information travels through the application when a user performs an operation.
+The application follows a layered architecture that separates the frontend, backend, and database responsibilities.
 
 ```mermaid
 flowchart TD
-    A["User Performs an Action"] --> B["React Frontend"]
-    B --> C["API Service Layer"]
-    C --> D["HTTP Request"]
-    D --> E["Express.js API Route"]
-    E --> F["Controller"]
-    F --> G["Input Validation"]
-    G --> H["Business Logic / Service"]
-    H --> I[("PostgreSQL Database")]
-    I --> J["Database Result"]
-    J --> K["Controller Response"]
-    K --> L["JSON API Response"]
-    L --> M["React Updates the UI"]
+    A[User / Administrator]
+    B[React Frontend]
+    C[API Service Layer]
+    D[Express.js Backend]
+    E[Routes]
+    F[Controllers]
+    G[Services and Business Logic]
+    H[(PostgreSQL Database)]
 
-    G -->|"Invalid Request"| N["Error Response"]
-    N --> M
+    A --> B
+    B --> C
+    C -->|HTTP Requests| D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> G
+    G --> F
+    F -->|JSON Response| D
+    D --> C
+    C --> B
 ```
 
-### Example: Assigning an Asset
+### Architecture Components
 
-1. The administrator selects an available asset and an employee in the React interface.
-2. The frontend sends an assignment request to the backend.
-3. Express routes the request to the assignment controller.
-4. The backend validates the asset and employee.
-5. Business logic checks that the asset is available and the employee is active.
-6. PostgreSQL stores the assignment and updates the asset status.
-7. A lifecycle event is recorded.
-8. The backend returns a JSON response.
-9. React refreshes the interface to display the updated asset status.
-
-Database transactions and validation help maintain consistency during important lifecycle operations.
+1. **Frontend:** Provides the user interface for asset and employee management.
+2. **API Service Layer:** Handles communication between the frontend and backend.
+3. **Backend:** Processes HTTP requests through Express.js.
+4. **Routes:** Direct incoming requests to the appropriate controllers.
+5. **Controllers:** Handle request processing and responses.
+6. **Services:** Implement application logic and business rules.
+7. **Database:** PostgreSQL stores asset, employee, and assignment information.
 
 ---
 
-## Asset Lifecycle Workflow
+## 4. Application Data Flow
 
-The following workflow represents the main lifecycle transitions supported by the application.
+The application follows this general request-response flow:
 
 ```mermaid
 flowchart TD
-    START(["Register New Asset"]) --> AVAILABLE["AVAILABLE"]
+    A[User Performs an Action]
+    B[React Component]
+    C[Frontend API Service]
+    D[HTTP Request]
+    E[Express Route]
+    F[Controller]
+    G[Input Validation and Business Rules]
+    H[Service Layer]
+    I[(PostgreSQL Database)]
+    J[JSON Response]
+    K[Frontend Updates UI]
 
-    AVAILABLE --> ASSIGN["Assign to Employee"]
-    ASSIGN --> ASSIGNED["ASSIGNED"]
-
-    ASSIGNED --> RETURN["Process Asset Return"]
-    RETURN --> RETURNED["RETURNED"]
-
-    RETURNED --> INSPECT["Perform Asset Inspection"]
-
-    INSPECT -->|"GOOD / FAIR"| AVAILABLE
-    INSPECT -->|"POOR"| REPAIR["IN_REPAIR"]
-
-    REPAIR --> MAINTENANCE["Maintenance Process"]
-    MAINTENANCE --> COMPLETE["Maintenance Completed"]
-    COMPLETE --> AVAILABLE
-
-    AVAILABLE --> RETIRE["Retirement Validation"]
-    RETURNED --> RETIRE
-    REPAIR --> RETIRE
-
-    RETIRE --> RETIRED["RETIRED"]
-
-    RETIRED --> END(["Lifecycle Completed"])
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> H
+    H --> J
+    J --> K
 ```
 
-### Important Business Rules
+### Example: Creating an Asset
 
-- Only available assets can be assigned.
-- Only active employees can receive assignments.
-- An asset cannot have multiple active assignments.
-- Returned assets require inspection before becoming available again.
-- Assets with poor inspection conditions move into repair.
-- Maintenance records follow the `OPEN`, `IN_PROGRESS`, and `COMPLETED` workflow.
-- An asset cannot be retired while it is assigned or has active maintenance.
-- Retired assets cannot be assigned again.
-- Important lifecycle operations are recorded in the asset history.
+1. The administrator enters asset information in the React interface.
+2. The frontend sends a POST request to the backend API.
+3. Express.js receives the request.
+4. The controller processes the request.
+5. The backend validates the provided information.
+6. The database stores the asset record.
+7. The backend returns a JSON response.
+8. The frontend displays the result.
 
 ---
 
-## Database Design
+## 5. Asset Lifecycle Workflow
 
-The application uses PostgreSQL as its relational database.
+Assets move through different statuses depending on their usage and condition.
 
-### Main Database Entities
+```mermaid
+flowchart TD
+    A[Register New Asset]
+    B[AVAILABLE]
+    C[Assign to Employee]
+    D[ASSIGNED]
+    E[Return Asset]
+    F[RETURNED]
+    G[Inspect Asset]
+    H{Asset Condition?}
+    I[AVAILABLE]
+    J[IN_REPAIR]
+    K[Complete Maintenance]
+    L[RETIRED]
 
-| Table | Purpose |
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H -->|GOOD / FAIR| I
+    H -->|POOR| J
+    J --> K
+    K --> I
+    I --> L
+```
+
+### Asset Statuses
+
+| Status | Description |
 |---|---|
-| `assets` | Stores IT asset information and current status |
-| `employees` | Stores employee information |
-| `assignments` | Tracks asset allocation and return records |
-| `maintenance_records` | Stores maintenance and repair information |
-| `asset_events` | Maintains asset lifecycle history |
+| AVAILABLE | Asset is available for assignment. |
+| ASSIGNED | Asset is currently assigned to an employee. |
+| RETURNED | Asset has been returned and is awaiting inspection or processing. |
+| IN_REPAIR | Asset requires maintenance or repair. |
+| RETIRED | Asset has been permanently removed from active use. |
 
-### Conceptual Entity Relationship Diagram
+---
 
-The following diagram shows the main logical relationships between the application's database entities. It is a conceptual overview, not a substitute for the exact PostgreSQL DDL.
+## 6. Database Design
+
+The database uses PostgreSQL to store application information.
+
+The SQL definitions supplied for this project contain three tables:
+
+- `assets`
+- `employees`
+- `assignments`
+
+### 6.1 Entity Relationship Diagram (ERD)
+
+The following diagram represents the relationships defined by the supplied foreign keys.
 
 ```mermaid
 erDiagram
     ASSETS ||--o{ ASSIGNMENTS : has
     EMPLOYEES ||--o{ ASSIGNMENTS : receives
-    ASSETS ||--o{ MAINTENANCE_RECORDS : undergoes
-    ASSETS ||--o{ ASSET_EVENTS : generates
 
     ASSETS {
         int id PK
-        string asset_code
-        string asset_name
-        string category
-        string brand
-        string model
-        string serial_number
+        varchar asset_code UK
+        varchar asset_name
+        varchar category
+        varchar brand
+        varchar model
+        varchar serial_number UK
         date purchase_date
-        decimal purchase_cost
-        string status
-        string asset_condition
+        numeric purchase_cost
+        varchar status
+        varchar asset_condition
         text notes
+        timestamp created_at
+        timestamp updated_at
     }
 
     EMPLOYEES {
         int id PK
+        varchar employee_code UK
+        varchar full_name
+        varchar email UK
+        varchar department
+        varchar job_title
+        varchar phone
+        varchar employment_status
+        timestamp created_at
+        timestamp updated_at
     }
 
     ASSIGNMENTS {
         int id PK
         int asset_id FK
         int employee_id FK
-    }
-
-    MAINTENANCE_RECORDS {
-        int id PK
-        int asset_id FK
-        string maintenance_type
-        text issue_description
-        string maintenance_status
-    }
-
-    ASSET_EVENTS {
-        int id PK
-        int asset_id FK
+        timestamp assigned_at
+        date expected_return_date
+        timestamp returned_at
+        text assignment_notes
+        timestamp created_at
     }
 ```
 
-**Relationship overview**
+### 6.2 Database Tables
 
-- One asset can have multiple assignment records over time.
-- One employee can receive multiple asset assignments over time.
-- One asset can have multiple maintenance records.
-- One asset can generate multiple lifecycle history events.
+**1. Assets**
 
-**Note:** The diagram shows the core entities and known relationships. Confirm the remaining columns, primary keys, foreign keys, data types, and constraints against the actual PostgreSQL schema before treating it as the final database specification.
+Stores information about company IT assets.
 
-### Database Integrity
-
-The application implements business-level validation and database consistency rules, including preventing multiple active assignments for the same asset.
-
----
-
-## Backend API Modules
-
-The backend exposes REST API endpoints organized by functional modules.
-
-| Module | Responsibility |
+| Column | Description |
 |---|---|
-| Assets | Asset creation, retrieval, and updates |
-| Employees | Employee management |
-| Assignments | Asset assignment and return |
-| Inspections | Returned asset inspection |
-| Maintenance | Maintenance record creation and status updates |
-| Asset History | Lifecycle event retrieval |
-| Dashboard | Asset statistics and summaries |
-| Retirement | Asset retirement with validation |
+| id | Primary key |
+| asset_code | Unique asset identification code |
+| asset_name | Name of the asset |
+| category | Asset category |
+| brand | Manufacturer or brand |
+| model | Asset model |
+| serial_number | Unique serial number |
+| purchase_date | Date of purchase |
+| purchase_cost | Purchase price |
+| status | Current lifecycle status |
+| asset_condition | Current physical condition |
+| notes | Additional information |
+| created_at | Record creation timestamp |
+| updated_at | Last update timestamp |
 
-The backend uses a route-controller-service structure to separate request handling from business logic and database operations.
+**2. Employees**
+
+Stores employee information used for asset assignments.
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| employee_code | Unique employee code |
+| full_name | Employee name |
+| email | Unique employee email |
+| department | Employee department |
+| job_title | Employee job title |
+| phone | Contact number |
+| employment_status | ACTIVE or INACTIVE |
+| created_at | Record creation timestamp |
+| updated_at | Last update timestamp |
+
+**3. Assignments**
+
+Stores asset assignment and return information.
+
+| Column | Description |
+|---|---|
+| id | Primary key |
+| asset_id | Foreign key referencing assets |
+| employee_id | Foreign key referencing employees |
+| assigned_at | Assignment timestamp |
+| expected_return_date | Expected return date |
+| returned_at | Actual return timestamp |
+| assignment_notes | Assignment-related notes |
+| created_at | Record creation timestamp |
+
+### 6.3 Database Constraints
+
+The supplied SQL defines the following constraints:
+
+- Primary keys for all three tables.
+- Unique asset codes.
+- Unique asset serial numbers.
+- Unique employee codes.
+- Unique employee email addresses.
+- Foreign keys connecting assignments to assets and employees.
+- Asset status validation using a CHECK constraint.
+- Employee employment status validation using a CHECK constraint.
+- Default asset status of `AVAILABLE`.
+- Default employee status of `ACTIVE`.
 
 ---
 
-## Project Structure
+## 7. Backend API Modules
+
+The backend exposes REST API endpoints to support the application's operations.
+
+The main functional modules include:
+
+| Module | Purpose |
+|---|---|
+| Assets | Create, retrieve, and update assets |
+| Employees | Manage employee records |
+| Assignments | Assign and return assets |
+| Inspection | Record returned asset conditions |
+| Maintenance | Manage repair and maintenance activities |
+| History | View asset lifecycle activities |
+| Dashboard | Retrieve asset statistics |
+| Retirement | Retire eligible assets |
+
+---
+
+## 8. Project Structure
+
+The project is organized into separate frontend and backend directories.
 
 ```text
 it-asset-management/
@@ -347,35 +333,22 @@ it-asset-management/
 ├── backend/
 │   ├── config/
 │   │   └── db.js
-│   │
 │   ├── controllers/
-│   │
 │   ├── routes/
-│   │
 │   ├── services/
-│   │
 │   ├── server.js
 │   ├── package.json
-│   ├── package-lock.json
-│   └── .gitignore
+│   └── package-lock.json
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── assets/
 │   │   ├── components/
-│   │   │   └── ui/
-│   │   ├── lib/
 │   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   │
+│   │   └── services/
+│   │       └── api.js
 │   ├── package.json
-│   ├── package-lock.json
-│   └── vite.config.js
+│   └── package-lock.json
 │
 ├── .gitignore
 └── README.md
@@ -383,60 +356,52 @@ it-asset-management/
 
 ---
 
-## Installation and Setup
+## 9. Installation and Setup
 
 ### Prerequisites
 
-Install the following before running the project:
+Install the following:
 
 - Node.js and npm
 - PostgreSQL
 - Git
 
-### 1. Clone the Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/it-asset-lifecycle-management.git
 cd it-asset-lifecycle-management
 ```
 
-### 2. Backend Setup
+Replace `YOUR_USERNAME` with your GitHub username.
+
+### Step 2: Backend Setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=5000
-DB_USER=your_database_username
+DB_USER=your_postgres_username
 DB_HOST=localhost
-DB_NAME=it_asset_management
-DB_PASSWORD=your_database_password
+DB_NAME=your_database_name
+DB_PASSWORD=your_postgres_password
 DB_PORT=5432
 ```
 
-Replace the example values with your local PostgreSQL configuration.
+Create the PostgreSQL database and execute your table creation SQL in pgAdmin 4 or the PostgreSQL command-line interface.
 
-Create the PostgreSQL database named `it_asset_management` and initialize its tables using your project's database schema.
-
-Start the backend:
+Start the backend using the development script configured in `backend/package.json`:
 
 ```bash
 npm run dev
 ```
 
-If your backend uses a different development script, use the script defined in `backend/package.json`.
-
-Backend URL:
-
-```text
-http://localhost:5000
-```
-
-### 3. Frontend Setup
+### Step 3: Frontend Setup
 
 Open another terminal:
 
@@ -446,70 +411,69 @@ npm install
 npm run dev
 ```
 
-Frontend URL:
+### Step 4: Open the Application
+
+Frontend:
 
 ```text
 http://localhost:5173
 ```
 
----
+Backend:
 
-## Testing and Validation
-
-The application has been functionally tested across its major modules.
-
-Key validation scenarios include:
-
-- Creating and retrieving assets.
-- Managing employee records.
-- Assigning available assets to active employees.
-- Preventing duplicate active assignments.
-- Processing asset returns.
-- Inspecting returned assets.
-- Creating and updating maintenance records.
-- Tracking lifecycle history.
-- Viewing dashboard information.
-- Validating retirement restrictions.
-
-Testing focuses on both successful operations and invalid business scenarios to help maintain data integrity.
+```text
+http://localhost:5000
+```
 
 ---
 
-## Future Scope
+## 10. Testing and Validation
 
-The application can be extended with the following improvements:
+The application can be tested through its frontend and REST API endpoints.
 
-### 1. Authentication and Role-Based Access Control
-Introduce secure login, administrator roles, employee access, and permission-based operations.
+Important test scenarios include:
 
-### 2. Email and Notification System
-Send automated notifications for asset assignments, returns, maintenance schedules, and overdue assets.
+- Creating an asset with valid information.
+- Retrieving all assets.
+- Updating asset information.
+- Creating and managing employee records.
+- Assigning an available asset to an active employee.
+- Preventing assignment of an already-assigned asset.
+- Returning an assigned asset.
+- Inspecting a returned asset.
+- Moving an asset into maintenance.
+- Completing maintenance.
+- Viewing lifecycle history.
+- Retiring eligible assets.
 
-### 3. QR Code and Barcode Integration
-Generate unique QR codes or barcodes for assets to simplify identification and tracking.
-
-### 4. Cloud Deployment
-Deploy the frontend, backend, and PostgreSQL database to cloud infrastructure for centralized access.
-
-### 5. Advanced Analytics and Reporting
-Provide asset utilization reports, maintenance cost analysis, depreciation tracking, and lifecycle performance insights.
-
-### 6. Preventive Maintenance Scheduling
-Introduce scheduled maintenance reminders based on asset age, usage, and maintenance history.
-
-### 7. Audit and Security Enhancements
-Add detailed audit logs, stronger access controls, and improved security monitoring.
+API requests can be tested using Postman or another REST API client.
 
 ---
 
-## Conclusion
+## 11. Future Scope
 
-The IT Asset Lifecycle Management System demonstrates how a full-stack web application can centralize IT asset operations through a React frontend, Node.js and Express backend, and PostgreSQL database.
+Potential improvements include:
 
-By combining structured data management, business-rule validation, lifecycle tracking, and modular architecture, the application provides a foundation for efficient and reliable IT asset management.
+1. **Authentication and Authorization:** Add secure login and role-based access control.
+2. **QR Code and Barcode Integration:** Enable faster asset identification.
+3. **Email Notifications:** Notify employees and administrators about assignments and return dates.
+4. **Cloud Deployment:** Deploy the application using cloud infrastructure.
+5. **Advanced Analytics:** Add reports and asset utilization analytics.
+6. **Preventive Maintenance:** Introduce scheduled maintenance reminders.
+7. **Audit Logging:** Improve traceability of important system operations.
 
 ---
 
-**Technology:** React.js | Node.js | Express.js | PostgreSQL
+## 12. Conclusion
 
-**Project Type:** Full-Stack Web Application
+The IT Asset Lifecycle Management System demonstrates the development of a full-stack application using React, Node.js, Express.js, and PostgreSQL.
+
+It brings together frontend development, REST API integration, relational database management, and business logic to support the lifecycle management of company IT assets.
+
+The project also demonstrates practical implementation of asset assignment, return workflows, status validation, and database relationships.
+
+---
+
+## Author
+
+Developed as a full-stack application project.
