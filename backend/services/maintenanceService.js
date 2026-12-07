@@ -218,15 +218,31 @@ const updateMaintenanceStatus = async (id, newStatus) => {
     );
 
     // Make asset available after repair completion
+    
+    // Make asset available only when all maintenance is completed
     if (newStatus === "COMPLETED") {
-      await client.query(
-        `UPDATE assets
-         SET status = 'AVAILABLE',
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
+      const activeMaintenanceResult = await client.query(
+        `SELECT COUNT(*)::int AS active_count
+        FROM maintenance_records
+        WHERE asset_id = $1
+          AND maintenance_status IN ('OPEN', 'IN_PROGRESS')`,
         [record.asset_id]
       );
+
+      const activeCount = activeMaintenanceResult.rows[0].active_count;
+
+      if (activeCount === 0) {
+        await client.query(
+          `UPDATE assets
+          SET status = 'AVAILABLE',
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = $1
+            AND status = 'IN_REPAIR'`,
+          [record.asset_id]
+        );
+      }
     }
+
 
     // Record maintenance status change
     await recordAssetEvent(
